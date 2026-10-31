@@ -35,6 +35,7 @@ function getRoute() {
 function navigate(path) {
   window.location.hash = path;
   activeRoute = getRoute();
+  document.querySelector("#dialog-root").innerHTML = "";
   document.querySelector(".main-nav")?.classList.remove("open");
   document.querySelector(".menu-button")?.setAttribute("aria-expanded", "false");
   render();
@@ -56,12 +57,12 @@ function iconFor(category) {
 function noticeCard(notice) {
   const image = notice.image ? `<img src="${escapeHTML(notice.image)}" alt="${escapeHTML(notice.title)}">` : `<span aria-hidden="true">${iconFor(notice.category)}</span>`;
   return `<article class="notice-card">
-    <div class="notice-visual ${notice.status}">${image}<span class="status-badge ${notice.status}">${notice.status === "lost" ? "Lost" : "Found"}</span>${notice.resolved ? '<span class="status-badge resolved">Resolved</span>' : ""}</div>
+    <div class="notice-pin" aria-hidden="true"></div><div class="notice-visual ${notice.status}">${image}<span class="status-badge ${notice.status}">${notice.status === "lost" ? "Lost" : "Found"}</span>${notice.resolved ? '<span class="resolved-stamp">Resolved</span>' : ""}</div>
     <div class="notice-body">
       <h3>${escapeHTML(notice.title)}</h3>
-      <div class="notice-meta"><span>● ${escapeHTML(notice.category)}</span><span>⌖ ${escapeHTML(notice.location)}</span></div>
+      <div class="notice-meta"><span><b>Location</b>${escapeHTML(notice.location)}</span><span><b>Date</b>${formatDate(notice.incidentDate)}</span><span><b>Category</b>${escapeHTML(notice.category)}</span></div>
       <p class="notice-description">${escapeHTML(notice.description)}</p>
-      <div class="notice-footer"><span>${formatDate(notice.incidentDate)}</span><a class="details-link" href="#/notices/${encodeURIComponent(notice.id)}" data-route="/notices/${encodeURIComponent(notice.id)}">View details →</a></div>
+      <div class="notice-footer"><button class="quick-view-button" type="button" data-quick-view="${escapeHTML(notice.id)}">Quick view</button><a class="details-link" href="#/notices/${encodeURIComponent(notice.id)}" data-route="/notices/${encodeURIComponent(notice.id)}">View full notice →</a></div>
     </div>
   </article>`;
 }
@@ -95,13 +96,13 @@ function renderDashboard() {
   return `<section class="hero hero-cover"><div class="hero-cover-image" role="img" aria-label="Everyday belongings arranged on a wooden table"></div><div class="container hero-cover-content">
     <div class="hero-row"><div><p class="eyebrow">Together, things find their way home</p><h1>Lost something?<br><em>Found something?</em></h1><p class="hero-copy">FetchBack connects people with the belongings that matter. Search nearby notices or share one of your own.</p></div><div class="hero-actions"><button class="button button-primary" data-open-report="lost">I lost something</button><button class="button button-secondary" data-open-report="found">I found something</button></div></div>
     <div class="stats"><div class="stat-card"><span class="stat-label">Active notices</span><strong class="stat-value">${notices.filter((notice) => !notice.resolved).length}</strong></div><div class="stat-card"><span class="stat-label">Items reported lost</span><strong class="stat-value">${lost.length}</strong></div><div class="stat-card"><span class="stat-label">Items found</span><strong class="stat-value">${found.length}</strong></div></div>
-  </div></section><section class="container"><div class="section-heading"><div><h2>Notice dashboard</h2><p>Keep an eye out for something familiar.</p></div></div>${filterControls()}${noticeGrid(notices)}</section>`;
+  </div></section><section class="notice-board"><div class="container"><div class="section-heading"><div><h2>Notice dashboard</h2><p>Keep an eye out for something familiar.</p></div></div>${filterControls()}${noticeGrid(notices)}</div></section>`;
 }
 
 function renderForum(status) {
   const isLost = status === "lost";
   const items = notices.filter((notice) => notice.status === status);
-  return `<section class="page-heading forum-heading ${status}"><div class="forum-cover-image" role="img" aria-label="Everyday belongings arranged on a wooden table"></div><div class="container forum-heading-content"><p class="eyebrow">${isLost ? "Looking for something?" : "Found something useful?"}</p><div class="hero-row"><div><h1>${isLost ? "Lost item forum" : "Found item forum"}</h1><p class="hero-copy">${isLost ? "A place for owners to publish notices about belongings they have lost and ask the community for help." : "A place for people to publish notices about belongings they have found and help return them to their owners."}</p></div><button class="button button-primary" data-open-report="${status}">+ Publish ${isLost ? "lost" : "found"} notice</button></div></div></section><section class="container"><div class="section-heading"><div><h2>${items.length} ${isLost ? "lost" : "found"} ${items.length === 1 ? "notice" : "notices"}</h2><p>Use filters to narrow down the list.</p></div></div>${filterControls()}${noticeGrid(items)}</section>`;
+  return `<section class="page-heading forum-heading ${status}"><div class="forum-cover-image" role="img" aria-label="Everyday belongings arranged on a wooden table"></div><div class="container forum-heading-content"><p class="eyebrow">${isLost ? "Looking for something?" : "Found something useful?"}</p><div class="hero-row"><div><h1>${isLost ? "Lost item forum" : "Found item forum"}</h1><p class="hero-copy">${isLost ? "A place for owners to publish notices about belongings they have lost and ask the community for help." : "A place for people to publish notices about belongings they have found and help return them to their owners."}</p></div><button class="button button-primary" data-open-report="${status}">+ Publish ${isLost ? "lost" : "found"} notice</button></div></div></section><section class="notice-board"><div class="container"><div class="section-heading"><div><h2>${items.length} ${isLost ? "lost" : "found"} ${items.length === 1 ? "notice" : "notices"}</h2><p>Use filters to narrow down the list.</p></div></div>${filterControls()}${noticeGrid(items)}</div></section>`;
 }
 
 function renderDetail(id) {
@@ -109,7 +110,7 @@ function renderDetail(id) {
   if (!notice) return `<section class="detail-page container"><a class="back-link" href="#/" data-route="/">← Back to dashboard</a><div class="empty-state"><h3>Notice not found</h3><p>This notice may have been removed or the link is incorrect.</p><a class="button button-primary" href="#/" data-route="/">Return home</a></div></section>`;
   const image = notice.image ? `<img src="${escapeHTML(notice.image)}" alt="${escapeHTML(notice.title)}">` : `<span aria-hidden="true">${iconFor(notice.category)}</span>`;
   const forumRoute = notice.status === "lost" ? "/lost" : "/found";
-  return `<section class="detail-page container"><a class="back-link" href="#${forumRoute}" data-route="${forumRoute}">← Back to ${notice.status} items</a><div class="detail-layout"><div class="detail-image ${notice.status}">${image}</div><div class="detail-content"><span class="status-badge ${notice.resolved ? "resolved" : notice.status}" style="position:static">${notice.resolved ? "Resolved" : notice.status}</span><h1>${escapeHTML(notice.title)}</h1><p>${escapeHTML(notice.description)}</p><div class="detail-info"><div class="info-item"><small>Category</small><strong>${escapeHTML(notice.category)}</strong></div><div class="info-item"><small>Last seen / found</small><strong>${escapeHTML(notice.location)}</strong></div><div class="info-item"><small>Date</small><strong>${formatDate(notice.incidentDate)}</strong></div><div class="info-item"><small>Notice type</small><strong>${notice.status === "lost" ? "Lost item" : "Found item"}</strong></div></div><div class="detail-actions"><button class="button button-primary" data-contact="${notice.id}">Contact poster</button><a class="button button-secondary" href="#${forumRoute}" data-route="${forumRoute}">Browse more notices</a></div></div></div></section>`;
+  return `<section class="detail-page container"><a class="back-link" href="#${forumRoute}" data-route="${forumRoute}">← Back to ${notice.status} items</a><div class="detail-layout detail-card"><div class="detail-image ${notice.status}">${image}</div><div class="detail-content"><span class="status-badge ${notice.resolved ? "resolved" : notice.status}" style="position:static">${notice.resolved ? "Resolved" : notice.status}</span><h1>${escapeHTML(notice.title)}</h1><p>${escapeHTML(notice.description)}</p><div class="detail-info"><div class="info-item"><small>Category</small><strong>${escapeHTML(notice.category)}</strong></div><div class="info-item"><small>Last seen / found</small><strong>${escapeHTML(notice.location)}</strong></div><div class="info-item"><small>Date</small><strong>${formatDate(notice.incidentDate)}</strong></div><div class="info-item"><small>Notice type</small><strong>${notice.status === "lost" ? "Lost item" : "Found item"}</strong></div></div><div class="detail-actions"><button class="button button-primary" data-contact="${notice.id}">Contact poster</button><a class="button button-secondary" href="#${forumRoute}" data-route="${forumRoute}">Browse more notices</a></div></div></div></section>`;
 }
 
 function render() {
@@ -124,6 +125,18 @@ function reportModal(status) {
   document.querySelector("#dialog-root").innerHTML = `<div class="modal-backdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><h2 id="modal-title">Publish a ${label} notice</h2><p>Share only details that help identify the item.</p></div><button class="close-button" type="button" data-close-modal aria-label="Close dialog">×</button></div><form class="modal-form" id="notice-form"><div class="field"><label for="title">Item name <span aria-hidden="true">*</span></label><input id="title" name="title" required maxlength="80" placeholder="e.g. Black leather wallet"></div><div class="form-row"><div class="field"><label for="category">Category <span aria-hidden="true">*</span></label><select id="category" name="category" required><option value="">Choose category</option>${categories.map((category) => `<option>${category}</option>`).join("")}</select></div><div class="field"><label for="incidentDate">Date <span aria-hidden="true">*</span></label><input id="incidentDate" type="date" name="incidentDate" max="${new Date().toISOString().slice(0, 10)}" required></div></div><div class="field"><label for="location">Location <span aria-hidden="true">*</span></label><input id="location" name="location" required maxlength="100" placeholder="e.g. University Library"></div><div class="field"><label for="description">Description <span aria-hidden="true">*</span></label><textarea id="description" name="description" required maxlength="500" placeholder="Describe color, brand, or other identifying details"></textarea></div><div class="field"><label for="image">Photo (optional)</label><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"><span class="file-note">JPG, PNG, or WebP up to 2 MB. Photos stay in this browser.</span></div><p class="error-text" id="form-error" hidden></p><div class="form-actions"><button class="button button-secondary" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Publish notice</button></div></form></section></div>`;
   document.querySelector("#title").focus();
   document.querySelector("#notice-form").addEventListener("submit", (event) => submitNotice(event, status));
+}
+
+function quickViewModal(id) {
+  const notice = notices.find((item) => item.id === id);
+  if (!notice) {
+    showToast("This notice is no longer available.", true);
+    return;
+  }
+  const image = notice.image ? `<img src="${escapeHTML(notice.image)}" alt="${escapeHTML(notice.title)}">` : `<span aria-hidden="true">${iconFor(notice.category)}</span>`;
+  const forumRoute = notice.status === "lost" ? "/lost" : "/found";
+  document.querySelector("#dialog-root").innerHTML = `<div class="modal-backdrop" role="presentation"><section class="modal quick-view-modal" role="dialog" aria-modal="true" aria-labelledby="quick-view-title"><div class="modal-header"><div><p class="eyebrow">Quick view</p><h2 id="quick-view-title">${escapeHTML(notice.title)}</h2></div><button class="close-button" type="button" data-close-modal aria-label="Close quick view">×</button></div><div class="quick-view-content"><div class="quick-view-image ${notice.status}">${image}</div><span class="status-badge ${notice.resolved ? "resolved" : notice.status}" style="position:static; align-self:flex-start">${notice.resolved ? "Resolved" : notice.status}</span><p>${escapeHTML(notice.description)}</p><div class="detail-info"><div class="info-item"><small>Category</small><strong>${escapeHTML(notice.category)}</strong></div><div class="info-item"><small>Location</small><strong>${escapeHTML(notice.location)}</strong></div><div class="info-item"><small>Date</small><strong>${formatDate(notice.incidentDate)}</strong></div></div><div class="form-actions"><button class="button button-secondary" type="button" data-close-modal>Close</button><a class="button button-primary" href="#/notices/${encodeURIComponent(notice.id)}" data-route="/notices/${encodeURIComponent(notice.id)}">Open full details</a></div></div></section></div>`;
+  document.querySelector("[data-close-modal]").focus();
 }
 
 function submitNotice(event, status) {
@@ -146,6 +159,7 @@ function showToast(message, isError = false) {
 
 function bindPageEvents() {
   document.querySelectorAll("[data-open-report]").forEach((button) => button.addEventListener("click", () => reportModal(button.dataset.openReport)));
+  document.querySelectorAll("[data-quick-view]").forEach((button) => button.addEventListener("click", () => quickViewModal(button.dataset.quickView)));
   document.querySelectorAll("[data-filter]").forEach((control) => control.addEventListener("input", () => {
     filterState[control.dataset.filter] = control.value;
     const currentScroll = window.scrollY;
