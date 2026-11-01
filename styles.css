@@ -83,6 +83,29 @@ h1 em { color: var(--primary); font-style: normal; }
 .notice-board { position: relative; overflow: hidden; background: transparent; padding-top: 40px; }
 .notice-board .notice-card { background: var(--surface); box-shadow: 0 10px 22px rgba(83, 64, 37, .1), 0 2px 5px rgba(83, 64, 37, .05); }
 .notice-board .notice-card:hover { box-shadow: 0 16px 28px rgba(83, 64, 37, .14), 0 3px 7px rgba(83, 64, 37, .07); }
+.forum-page { padding-bottom: 24px; }
+.forum-page .forum-heading { margin-bottom: 0; }
+.forum-page .forum-heading.lost { background: var(--primary-dark); }
+.forum-page .forum-heading.found { background: #166534; }
+.forum-page .forum-heading.lost .forum-cover-image { background: linear-gradient(90deg, rgba(30, 58, 138, .96), rgba(37, 99, 235, .62)), url("assets/heading-cover.jpg") center / cover no-repeat; filter: none; }
+.forum-page .forum-heading.found .forum-cover-image { background: linear-gradient(90deg, rgba(22, 101, 52, .94), rgba(22, 163, 74, .58)), url("assets/heading-cover.jpg") center / cover no-repeat; filter: none; }
+.forum-page .forum-heading .button-primary { background: var(--surface); color: var(--primary-dark); box-shadow: 0 8px 18px rgba(15, 23, 42, .16); }
+.forum-page .forum-heading .button-primary:hover { background: #eff6ff; color: var(--primary); }
+.forum-page .notice-board { margin-top: 0; padding: 38px 0 20px; background: var(--background); }
+.forum-page .section-heading { align-items: center; margin-bottom: 22px; }
+.forum-page .section-heading h2 { color: var(--primary-dark); }
+.forum-page .section-heading p { color: var(--text-secondary); }
+.forum-page .filters { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: 0 5px 16px rgba(15, 23, 42, .05); }
+.forum-page .notice-grid { padding-top: 2px; }
+.forum-page .notice-card { border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 20px rgba(15, 23, 42, .06); }
+.forum-page .notice-card:hover { border-color: #bfdbfe; box-shadow: 0 14px 28px rgba(37, 99, 235, .13); }
+.forum-page .notice-pin { border-color: rgba(15, 23, 42, .18); }
+.forum-page .notice-body h3 { color: var(--text-primary); }
+.forum-page .notice-footer { border-top-color: var(--border); }
+.forum-page.lost .notice-visual.lost { background: #fef2f2; color: #ef4444; }
+.forum-page.found .notice-visual.found { background: #f0fdf4; color: #22c55e; }
+.forum-page.lost .status-badge.lost { background: var(--status-lost); }
+.forum-page.found .status-badge.found { background: var(--status-found); }
 .filters { display: grid; grid-template-columns: minmax(200px, 1.7fr) repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
 .field { display: flex; flex-direction: column; gap: 7px; }
 .field label { color: var(--text-secondary); font-size: .8rem; font-weight: 600; }
@@ -189,6 +212,9 @@ h1 em { color: var(--primary); font-style: normal; }
   .hero { padding: 48px 0 35px; }
   .hero-cover { min-height: 600px; align-items: start; margin-bottom: 42px; padding-top: 55px; }
   .forum-heading { min-height: 430px; align-items: start; margin-bottom: 42px; padding-top: 50px; }
+  .forum-page .forum-heading { margin-bottom: 0; }
+  .forum-page .notice-board { padding-top: 30px; }
+  .forum-page .filters { padding: 14px; }
   .hero-cover-image { background-position: 58% center; }
   .hero-row { align-items: start; flex-direction: column; }
   .stats { gap: 8px; }
