@@ -490,13 +490,17 @@ h1 em {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+  align-items: stretch;
+  grid-auto-rows: 450px;
   padding-bottom: 75px;
 }
 .notice-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  min-width: 0;
+  height: 450px;
+  min-height: 450px;
   overflow: hidden;
   border: 1px solid #ded5c7;
   border-radius: 6px 6px 13px 8px;
@@ -522,9 +526,14 @@ h1 em {
 }
 .notice-visual {
   position: relative;
-  height: 148px;
+  flex: none;
+  width: 100%;
+  height: 190px;
+  min-height: 190px;
+  max-height: 190px;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: #e8edf5;
   color: #8194b2;
   font-size: 2rem;
@@ -538,9 +547,17 @@ h1 em {
   color: #78ae91;
 }
 .notice-visual img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
   object-fit: cover;
+  object-position: center;
 }
 .status-badge {
   position: absolute;
@@ -588,14 +605,22 @@ h1 em {
 }
 .notice-body {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
+  min-width: 0;
+  height: 260px;
+  min-height: 260px;
   padding: 17px;
 }
 .notice-body h3 {
+  display: -webkit-box;
+  overflow: hidden;
   margin: 0;
   color: var(--primary-dark);
   font-size: 1.25rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .notice-meta {
   display: flex;
@@ -607,19 +632,28 @@ h1 em {
 }
 .notice-meta span {
   display: flex;
+  min-width: 0;
   gap: 7px;
   align-items: baseline;
+  overflow: hidden;
 }
 .notice-meta b {
+  flex: 0 0 62px;
   min-width: 62px;
   color: var(--text-primary);
   font-size: .68rem;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+.notice-meta span > :not(b) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .notice-description {
   display: -webkit-box;
   overflow: hidden;
+  min-height: 42px;
   margin: 0 0 17px;
   color: var(--text-secondary);
   font-size: .88rem;
@@ -1030,6 +1064,14 @@ h1 em {
   }
   .notice-grid {
     grid-template-columns: 1fr;
+  }
+  .notice-card {
+    height: auto;
+    min-height: 0;
+  }
+  .notice-body {
+    height: auto;
+    min-height: 0;
   }
   .filters, .form-row {
     grid-template-columns: 1fr;

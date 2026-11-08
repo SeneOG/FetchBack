@@ -13,12 +13,27 @@ let notices = loadNotices();
 let activeRoute = getRoute();
 let filterState = { query: "", category: "", location: "", sort: "recent" };
 
+function normalizeNotice(notice) {
+  return {
+    id: String(notice.id || `notice-${Date.now()}`),
+    title: String(notice.title || "Untitled notice").trim(),
+    status: notice.status === "found" ? "found" : "lost",
+    category: categories.includes(notice.category) ? notice.category : "Other",
+    description: String(notice.description || "No description provided.").trim(),
+    location: String(notice.location || "Location not provided").trim(),
+    incidentDate: /^\d{4}-\d{2}-\d{2}$/.test(String(notice.incidentDate)) ? String(notice.incidentDate) : new Date().toISOString().slice(0, 10),
+    image: typeof notice.image === "string" && notice.image.startsWith("data:image/") ? notice.image : null,
+    createdAt: notice.createdAt || new Date().toISOString(),
+    resolved: notice.resolved === true
+  };
+}
+
 async function loadBackendNotices() {
   try {
     const response = await fetch("/api/notices");
     if (!response.ok) throw new Error(`Notice loading failed with ${response.status}`);
     const remoteNotices = await response.json();
-    notices = remoteNotices.length ? remoteNotices : notices;
+    notices = remoteNotices.map(normalizeNotice);
     saveNotices();
     render();
   } catch (error) {
@@ -29,9 +44,9 @@ async function loadBackendNotices() {
 function loadNotices() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(stored) ? stored : seedNotices;
+    return Array.isArray(stored) ? stored.map(normalizeNotice) : seedNotices.map(normalizeNotice);
   } catch (error) {
-    return seedNotices;
+    return seedNotices.map(normalizeNotice);
   }
 }
 
@@ -56,7 +71,8 @@ function navigate(path) {
 }
 
 function formatDate(value) {
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${value}T12:00:00`));
+  const parsedDate = new Date(`${value}T12:00:00`);
+  return Number.isNaN(parsedDate.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(parsedDate);
 }
 
 function escapeHTML(value) {
@@ -167,12 +183,11 @@ function submitNotice(event, status) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.detail || `Notice save failed with ${response.status}`);
       }
-      notices.unshift(await response.json());
-      saveNotices();
+      await response.json();
       document.querySelector("#dialog-root").innerHTML = "";
       filterState = { query: "", category: "", location: "", sort: "recent" };
       render();
-      showToast("Your notice has been saved to the local backend.");
+      showToast("Your notice was submitted for admin review.");
     } catch (error) {
       showToast(`Could not save notice: ${error.message}`, true);
     }
