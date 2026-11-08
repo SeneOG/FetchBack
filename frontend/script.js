@@ -13,6 +13,19 @@ let notices = loadNotices();
 let activeRoute = getRoute();
 let filterState = { query: "", category: "", location: "", sort: "recent" };
 
+async function loadBackendNotices() {
+  try {
+    const response = await fetch("/api/notices");
+    if (!response.ok) throw new Error(`Notice loading failed with ${response.status}`);
+    const remoteNotices = await response.json();
+    notices = remoteNotices.length ? remoteNotices : notices;
+    saveNotices();
+    render();
+  } catch (error) {
+    showToast("The local backend is unavailable. Showing browser-saved notices.", true);
+  }
+}
+
 function loadNotices() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -146,9 +159,23 @@ function submitNotice(event, status) {
   const file = form.image.files[0];
   if (file && (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024)) { error.textContent = "Please choose an image under 2 MB."; error.hidden = false; return; }
   const data = Object.fromEntries(new FormData(form).entries());
-  const create = (image) => {
-    notices.unshift({ id: `notice-${Date.now()}`, title: data.title.trim(), status, category: data.category, description: data.description.trim(), location: data.location.trim(), incidentDate: data.incidentDate, image, createdAt: new Date().toISOString(), resolved: false });
-    saveNotices(); document.querySelector("#dialog-root").innerHTML = ""; filterState = { query: "", category: "", location: "", sort: "recent" }; render(); showToast("Your notice has been published.");
+  const create = async (image) => {
+    const notice = { title: data.title.trim(), status, category: data.category, description: data.description.trim(), location: data.location.trim(), incidentDate: data.incidentDate, image };
+    try {
+      const response = await fetch("/api/notices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(notice) });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.detail || `Notice save failed with ${response.status}`);
+      }
+      notices.unshift(await response.json());
+      saveNotices();
+      document.querySelector("#dialog-root").innerHTML = "";
+      filterState = { query: "", category: "", location: "", sort: "recent" };
+      render();
+      showToast("Your notice has been saved to the local backend.");
+    } catch (error) {
+      showToast(`Could not save notice: ${error.message}`, true);
+    }
   };
   if (file) { const reader = new FileReader(); reader.onload = () => create(reader.result); reader.onerror = () => { error.textContent = "The photo could not be read. Please try again."; error.hidden = false; }; reader.readAsDataURL(file); } else create(null);
 }
@@ -192,3 +219,4 @@ document.querySelector(".menu-button").addEventListener("click", (event) => {
 window.addEventListener("hashchange", () => { activeRoute = getRoute(); render(); });
 window.addEventListener("popstate", () => { activeRoute = getRoute(); render(); });
 render();
+loadBackendNotices();
