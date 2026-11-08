@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FetchBack Admin — Notice requests</title>
+    <style>
+      body { margin: 0; padding: 32px; background: #f8fafc; color: #0f172a; font: 16px system-ui, sans-serif; }
+      main { max-width: 1000px; margin: auto; }
+      h1 { margin-bottom: 8px; }
+      .login { max-width: 420px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; padding: 20px; }
+      label { display: grid; gap: 6px; margin: 12px 0; color: #334155; font-weight: 600; }
+      input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font: inherit; }
+      .request { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 16px 0; }
+      .meta { color: #64748b; display: grid; gap: 4px; margin: 12px 0; }
+      img { max-width: 240px; max-height: 180px; object-fit: contain; border-radius: 8px; }
+      button { border: 0; border-radius: 8px; color: white; cursor: pointer; font: inherit; margin-right: 8px; padding: 10px 16px; }
+      .approve { background: #16a34a; }
+      .reject { background: #dc2626; }
+      .submit { background: #2563eb; }
+      .empty { color: #64748b; }
+      .error { color: #b91c1c; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Notice requests</h1>
+      <p>Review submissions before they appear on the public notice board.</p>
+      <form class="login" id="login">
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="submit" type="submit">Sign in</button>
+        <p class="error" id="login-error" hidden></p>
+      </form>
+      <section id="requests" aria-live="polite">Loading…</section>
+    </main>
+    <script>
+      const container = document.querySelector("#requests");
+      const login = document.querySelector("#login");
+      const loginError = document.querySelector("#login-error");
+      let authorization = "";
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        }[character]));
+      }
+
+      async function review(id, action) {
+        const response = await fetch(`/api/admin/notice-requests/${encodeURIComponent(id)}/${action}`, { method: "POST", headers: { Authorization: authorization } });
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(result.detail || "The request could not be updated.");
+        }
+        await loadRequests();
+      }
+
+      async function loadRequests() {
+        const response = await fetch("/api/admin/notice-requests", { headers: { Authorization: authorization } });
+        if (!response.ok) throw new Error("The notice request queue could not be loaded.");
+        const requests = await response.json();
+        if (!requests.length) {
+          container.innerHTML = '<p class="empty">There are no pending notice requests.</p>';
+          return;
+        }
+        container.innerHTML = requests.map((request) => `
+          <article class="request">
+            <h2>${escapeHtml(request.title)}</h2>
+            <div class="meta">
+              <span><strong>Type:</strong> ${escapeHtml(request.status)}</span>
+              <span><strong>Category:</strong> ${escapeHtml(request.category)}</span>
+              <span><strong>Location:</strong> ${escapeHtml(request.location)}</span>
+              <span><strong>Date:</strong> ${escapeHtml(request.incidentDate)}</span>
+            </div>
+            <p>${escapeHtml(request.description)}</p>
+            ${request.image ? `<img src="${escapeHtml(request.image)}" alt="${escapeHtml(request.title)}">` : ""}
+            <p>
+              <button class="approve" data-action="approve" data-id="${escapeHtml(request.id)}">Approve</button>
+              <button class="reject" data-action="reject" data-id="${escapeHtml(request.id)}">Reject</button>
+            </p>
+          </article>
+        `).join("");
+      }
+
+      container.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        button.disabled = true;
+        try {
+          await review(button.dataset.id, button.dataset.action);
+        } catch (error) {
+          alert(error.message);
+          button.disabled = false;
+        }
+      });
+
+      login.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const formData = new FormData(login);
+        authorization = `Basic ${btoa(`${formData.get("username")}:${formData.get("password")}`)}`;
+        loginError.hidden = true;
+        try {
+          await loadRequests();
+          login.hidden = true;
+        } catch (error) {
+          authorization = "";
+          loginError.textContent = "Invalid admin username or password.";
+          loginError.hidden = false;
+          container.textContent = "";
+        }
+      });
+
+      container.textContent = "Sign in to review pending notices.";
+    </script>
+  </body>
+</html>
