@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="128" viewBox="0 0 520 128" role="img" aria-labelledby="title desc">
+  <title id="title">FetchBack</title>
+  <desc id="desc">FetchBack lost and found logo</desc>
+  <rect width="128" height="128" rx="32" fill="#2563EB"/>
+  <path d="M37 32h55v18H58v13h30v17H58v18H37z" fill="#fff"/>
+  <circle cx="96" cy="94" r="13" fill="#16A34A"/>
+  <path d="m90 94 4 4 8-9" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <text x="154" y="82" fill="#0F172A" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700">fetch</text>
+  <text x="314" y="82" fill="#2563EB" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700">back</text>
+</svg>
