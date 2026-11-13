@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="FetchBack helps communities reunite lost belongings with their owners." />
+    <title>FetchBack — Lost &amp; Found</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/frontend/styles.css?v=20261108-card-fix" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="#/" data-route="/" aria-label="FetchBack home">
+            <span class="brand-mark" aria-hidden="true">F</span>
+            <span>fetch<span>back</span></span>
+          </a>
+          <nav class="main-nav" aria-label="Primary navigation">
+            <a href="#/" data-route="/" data-nav="dashboard">Dashboard</a>
+            <a href="#/lost" data-route="/lost" data-nav="lost">Lost item forum</a>
+            <a href="#/found" data-route="/found" data-nav="found">Found item forum</a>
+          </nav>
+          <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        </div>
+      </header>
+
+      <main id="main-content" tabindex="-1"></main>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div class="brand footer-brand"><span class="brand-mark" aria-hidden="true">F</span><span>fetch<span>back</span></span></div>
+          <p>Small acts of attention can bring things home.</p>
+          <span class="footer-note">PHP + MySQL prototype</span>
+        </div>
+      </footer>
+    </div>
+    <div id="dialog-root"></div>
+    <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
+    <script src="/frontend/script.js?v=20261108-card-fix"></script>
+  </body>
+</html>
