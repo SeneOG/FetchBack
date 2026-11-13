@@ -29,7 +29,7 @@ FetchBack gives a neighbourhood, campus, or community one shared place to:
 | Layer | Technologies | Role |
 | --- | --- | --- |
 | **Frontend** | HTML5, CSS3, Vanilla JavaScript (ES6+) | Responsive dashboard, forums, filters, forms, dialogs, and notice details |
-| **Backend** | PHP 8+, MySQLi, PHP sessions/config | JSON API, validation, notice persistence, and admin actions |
+| **Backend** | PHP 8+, MySQLi, environment configuration | JSON API, validation, notice persistence, and admin actions |
 | **Local tooling** | PHP built-in server, MySQL | Lightweight local development with no frontend build step |
 
 ## How it fits together
@@ -49,7 +49,7 @@ FetchBack gives a neighbourhood, campus, or community one shared place to:
                                                       └────────────────┘
 ```
 
-The admin console at [`backend/admin.php`](backend/admin.php) protects the moderation path with HTTP Basic Authentication:
+The admin console at [`backend/admin.php`](backend/admin.php) protects the moderation path with HTTP Basic Authentication. From there, an administrator can accept pending requests, mark published notices as resolved, or permanently remove resolved notices:
 
 `submitted → reviewed → published → resolved`
 
@@ -107,8 +107,9 @@ frontend/
 
 backend/
 ├── api/notices.php         # Public GET/POST notice API
+├── api/admin.php           # Authenticated moderation API
 ├── admin.php               # Moderation dashboard
-├── config/                 # Database and environment loading
+├── config/                 # Database connection and environment loading
 └── database_setup.sql      # MySQL schema
 ```
 
