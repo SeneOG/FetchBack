@@ -1,16 +1,13 @@
-<div align="center">
-  <img src="frontend/assets/fetchback-logo.svg" alt="FetchBack" width="360">
+# Find it. Fetch it. Bring it back.
 
-  <h1>Find it. Fetch it. Bring it back.</h1>
-  <p>A community-powered lost & found board for turning “has anyone seen this?” into “it’s back home.”</p>
+![FetchBack](frontend/assets/fetchback-logo.svg)
 
-  <p>
-    <a href="https://github.com/SeneOG/FetchBack"><img src="https://img.shields.io/badge/status-prototype-2563EB?style=for-the-badge" alt="Prototype"></a>
-    <img src="https://img.shields.io/badge/frontend-Vanilla%20JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827" alt="Vanilla JavaScript">
-    <img src="https://img.shields.io/badge/backend-PHP-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
-    <img src="https://img.shields.io/badge/database-MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-  </p>
-</div>
+A community-powered lost & found board for turning “has anyone seen this?” into “it’s back home.”
+
+[![Prototype](https://img.shields.io/badge/status-prototype-2563EB?style=for-the-badge)](https://github.com/SeneOG/FetchBack)
+![Frontend: Vanilla JavaScript](https://img.shields.io/badge/frontend-Vanilla%20JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827)
+![Backend: PHP](https://img.shields.io/badge/backend-PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![Database: MySQL](https://img.shields.io/badge/database-MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 
 ## What is FetchBack?
 
