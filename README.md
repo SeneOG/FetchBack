@@ -54,7 +54,7 @@ The admin console at [`backend/admin.php`](backend/admin.php) protects the moder
 
 ### 1. Prepare the database
 
-Run [`backend/database_setup.sql`](backend/database_setup.sql) in MySQL. It creates the `fetchback` database plus the `notices` and `notice_requests` tables.
+Run [`backend/database_setup.sql`](backend/database_setup.sql) in MySQL. It creates the `fetchback` database plus the `notices` and `notice_requests` tables, including the poster contact phone column.
 
 ### 2. Configure the PHP backend
 
@@ -115,7 +115,7 @@ backend/
 - User-submitted text is escaped before it is rendered.
 - Images are limited to JPEG, PNG, or WebP files under 2 MB.
 - Secrets belong in `backend/.env`, never in Git.
-- Contact and admin functionality should be treated as prototype behavior until a production backend is deployed.
+- Published notices include the poster's 10-digit Sri Lankan mobile phone number (for example, `0712345678`) so the contact action opens the device's phone dialer.
 
 ## License
 

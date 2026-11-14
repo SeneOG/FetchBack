@@ -38,6 +38,7 @@ if ($method === "GET") {
             "description" => $row["description"],
             "location" => $row["location"],
             "incidentDate" => $row["incidentDate"],
+            "contactPhone" => $row["contactPhone"],
             "image" => $row["image"],
             "createdAt" => date("c", strtotime($row["createdAt"])),
             "resolved" => (bool)$row["resolved"]
@@ -64,6 +65,7 @@ elseif ($method === "POST") {
     $description = trim($data["description"] ?? "");
     $location = trim($data["location"] ?? "");
     $incidentDate = $data["incidentDate"] ?? "";
+    $contactPhone = trim($data["contactPhone"] ?? "");
     $image = $data["image"] ?? null;
 
     $categories = [
@@ -81,6 +83,8 @@ elseif ($method === "POST") {
         !in_array($category, $categories) ||
         $description == "" ||
         $location == "" ||
+        $contactPhone == "" ||
+        !preg_match('/^07\d{8}$/', $contactPhone) ||
         !preg_match("/^\d{4}-\d{2}-\d{2}$/", $incidentDate)
     ) {
         http_response_code(400);
@@ -99,7 +103,8 @@ elseif ($method === "POST") {
     if (
         strlen($title) > 80 ||
         strlen($description) > 500 ||
-        strlen($location) > 100
+        strlen($location) > 100 ||
+        strlen($contactPhone) !== 10
     ) {
         http_response_code(400);
         echo json_encode(["detail" => "Input is too long"]);
@@ -135,19 +140,20 @@ elseif ($method === "POST") {
     }
 
     $sql = "INSERT INTO notice_requests
-    (title, status, category, description, location, incidentDate, image)
-    VALUES (?, ?, ?, ?, ?, ?, ?)";
+    (title, status, category, description, location, incidentDate, contactPhone, image)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
     $stmt = $conn->prepare($sql);
 
     $stmt->bind_param(
-        "sssssss",
+        "ssssssss",
         $title,
         $status,
         $category,
         $description,
         $location,
         $incidentDate,
+        $contactPhone,
         $image
     );
 

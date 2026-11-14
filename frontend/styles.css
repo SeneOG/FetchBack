@@ -792,6 +792,12 @@ h1 em {
   flex-wrap: wrap;
   gap: 10px;
 }
+
+.contact-unavailable {
+  color: var(--muted);
+  font-size: .9rem;
+  align-self: center;
+}
 .modal-backdrop {
   position: fixed;
   inset: 0;

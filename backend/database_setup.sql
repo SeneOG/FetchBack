@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS notices (
     description VARCHAR(500) NOT NULL,
     location VARCHAR(100) NOT NULL,
     incidentDate DATE NOT NULL,
+    contactPhone VARCHAR(10) NOT NULL,
     image MEDIUMTEXT,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     resolved BOOLEAN DEFAULT FALSE
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS notice_requests (
     description VARCHAR(500) NOT NULL,
     location VARCHAR(100) NOT NULL,
     incidentDate DATE NOT NULL,
+    contactPhone VARCHAR(10) NOT NULL,
     image MEDIUMTEXT,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

@@ -40,6 +40,7 @@ function notice_payload(array $row): array
         "description" => $row["description"],
         "location" => $row["location"],
         "incidentDate" => $row["incidentDate"],
+        "contactPhone" => $row["contactPhone"],
         "image" => $row["image"],
         "createdAt" => date("c", strtotime($row["createdAt"])),
         "resolved" => isset($row["resolved"]) && (bool)$row["resolved"]
@@ -91,7 +92,7 @@ if ($method !== "POST" || !$id) {
 if ($action === "approve") {
     $conn->begin_transaction();
     try {
-        $select = $conn->prepare("SELECT title, status, category, description, location, incidentDate, image FROM notice_requests WHERE id = ? FOR UPDATE");
+        $select = $conn->prepare("SELECT title, status, category, description, location, incidentDate, contactPhone, image FROM notice_requests WHERE id = ? FOR UPDATE");
         $select->bind_param("i", $id);
         $select->execute();
         $request = $select->get_result()->fetch_assoc();
@@ -100,8 +101,8 @@ if ($action === "approve") {
             throw new RuntimeException("Notice request not found");
         }
 
-        $insert = $conn->prepare("INSERT INTO notices (title, status, category, description, location, incidentDate, image) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $insert->bind_param("sssssss", $request["title"], $request["status"], $request["category"], $request["description"], $request["location"], $request["incidentDate"], $request["image"]);
+        $insert = $conn->prepare("INSERT INTO notices (title, status, category, description, location, incidentDate, contactPhone, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $insert->bind_param("ssssssss", $request["title"], $request["status"], $request["category"], $request["description"], $request["location"], $request["incidentDate"], $request["contactPhone"], $request["image"]);
         $insert->execute();
 
         $delete = $conn->prepare("DELETE FROM notice_requests WHERE id = ?");

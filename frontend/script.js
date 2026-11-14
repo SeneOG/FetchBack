@@ -23,6 +23,7 @@ function normalizeNotice(notice) {
     description: String(notice.description || "No description provided.").trim(),
     location: String(notice.location || "Location not provided").trim(),
     incidentDate: /^\d{4}-\d{2}-\d{2}$/.test(String(notice.incidentDate)) ? String(notice.incidentDate) : new Date().toISOString().slice(0, 10),
+    contactPhone: typeof notice.contactPhone === "string" ? notice.contactPhone.trim() : "",
     image: typeof notice.image === "string" && notice.image.startsWith("data:image/") ? notice.image : null,
     createdAt: notice.createdAt || new Date().toISOString(),
     resolved: notice.resolved === true
@@ -78,6 +79,10 @@ function formatDate(value) {
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character]);
+}
+
+function phoneHref(value) {
+  return `tel:${String(value).replace(/[^\d+]/g, "")}`;
 }
 
 function iconFor(category) {
@@ -140,7 +145,10 @@ function renderDetail(id) {
   if (!notice) return `<section class="detail-page container"><a class="back-link" href="#/" data-route="/">← Back to dashboard</a><div class="empty-state"><h3>Notice not found</h3><p>This notice may have been removed or the link is incorrect.</p><a class="button button-primary" href="#/" data-route="/">Return home</a></div></section>`;
   const image = notice.image ? `<img src="${escapeHTML(notice.image)}" alt="${escapeHTML(notice.title)}">` : `<span aria-hidden="true">${iconFor(notice.category)}</span>`;
   const forumRoute = notice.status === "lost" ? "/lost" : "/found";
-  return `<section class="detail-page container"><a class="back-link" href="#${forumRoute}" data-route="${forumRoute}">← Back to ${notice.status} items</a><div class="detail-layout detail-card"><div class="detail-image ${notice.status}">${image}</div><div class="detail-content"><span class="status-badge ${notice.resolved ? "resolved" : notice.status}" style="position:static">${notice.resolved ? "Resolved" : notice.status}</span><h1>${escapeHTML(notice.title)}</h1><p>${escapeHTML(notice.description)}</p><div class="detail-info"><div class="info-item"><small>Category</small><strong>${escapeHTML(notice.category)}</strong></div><div class="info-item"><small>Last seen / found</small><strong>${escapeHTML(notice.location)}</strong></div><div class="info-item"><small>Date</small><strong>${formatDate(notice.incidentDate)}</strong></div><div class="info-item"><small>Notice type</small><strong>${notice.status === "lost" ? "Lost item" : "Found item"}</strong></div></div><div class="detail-actions"><button class="button button-primary" data-contact="${notice.id}">Contact poster</button><a class="button button-secondary" href="#${forumRoute}" data-route="${forumRoute}">Browse more notices</a></div></div></div></section>`;
+  const contactAction = notice.contactPhone
+    ? `<a class="button button-primary" href="${phoneHref(notice.contactPhone)}">Call poster</a>`
+    : `<span class="contact-unavailable">The poster did not provide a phone number.</span>`;
+  return `<section class="detail-page container"><a class="back-link" href="#${forumRoute}" data-route="${forumRoute}">← Back to ${notice.status} items</a><div class="detail-layout detail-card"><div class="detail-image ${notice.status}">${image}</div><div class="detail-content"><span class="status-badge ${notice.resolved ? "resolved" : notice.status}" style="position:static">${notice.resolved ? "Resolved" : notice.status}</span><h1>${escapeHTML(notice.title)}</h1><p>${escapeHTML(notice.description)}</p><div class="detail-info"><div class="info-item"><small>Category</small><strong>${escapeHTML(notice.category)}</strong></div><div class="info-item"><small>Last seen / found</small><strong>${escapeHTML(notice.location)}</strong></div><div class="info-item"><small>Date</small><strong>${formatDate(notice.incidentDate)}</strong></div><div class="info-item"><small>Notice type</small><strong>${notice.status === "lost" ? "Lost item" : "Found item"}</strong></div></div><div class="detail-actions">${contactAction}<a class="button button-secondary" href="#${forumRoute}" data-route="${forumRoute}">Browse more notices</a></div></div></div></section>`;
 }
 
 function render() {
@@ -152,7 +160,7 @@ function render() {
 
 function reportModal(status) {
   const label = status === "lost" ? "lost" : "found";
-  document.querySelector("#dialog-root").innerHTML = `<div class="modal-backdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><h2 id="modal-title">Publish a ${label} notice</h2><p>Share only details that help identify the item.</p></div><button class="close-button" type="button" data-close-modal aria-label="Close dialog">×</button></div><form class="modal-form" id="notice-form"><div class="field"><label for="title">Item name <span aria-hidden="true">*</span></label><input id="title" name="title" required maxlength="80" placeholder="e.g. Black leather wallet"></div><div class="form-row"><div class="field"><label for="category">Category <span aria-hidden="true">*</span></label><select id="category" name="category" required><option value="">Choose category</option>${categories.map((category) => `<option>${category}</option>`).join("")}</select></div><div class="field"><label for="incidentDate">Date <span aria-hidden="true">*</span></label><input id="incidentDate" type="date" name="incidentDate" max="${new Date().toISOString().slice(0, 10)}" required></div></div><div class="field"><label for="location">Location <span aria-hidden="true">*</span></label><input id="location" name="location" required maxlength="100" placeholder="e.g. University Library"></div><div class="field"><label for="description">Description <span aria-hidden="true">*</span></label><textarea id="description" name="description" required maxlength="500" placeholder="Describe color, brand, or other identifying details"></textarea></div><div class="field"><label for="image">Photo (optional)</label><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"><span class="file-note">JPG, PNG, or WebP up to 2 MB. Photos stay in this browser.</span></div><p class="error-text" id="form-error" hidden></p><div class="form-actions"><button class="button button-secondary" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Publish notice</button></div></form></section></div>`;
+  document.querySelector("#dialog-root").innerHTML = `<div class="modal-backdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><h2 id="modal-title">Publish a ${label} notice</h2></div><button class="close-button" type="button" data-close-modal aria-label="Close dialog">×</button></div><form class="modal-form" id="notice-form"><div class="field"><label for="title">Item name <span aria-hidden="true">*</span></label><input id="title" name="title" required maxlength="80" placeholder="e.g. Black leather wallet"></div><div class="form-row"><div class="field"><label for="category">Category <span aria-hidden="true">*</span></label><select id="category" name="category" required><option value="">Choose category</option>${categories.map((category) => `<option>${category}</option>`).join("")}</select></div><div class="field"><label for="incidentDate">Date <span aria-hidden="true">*</span></label><input id="incidentDate" type="date" name="incidentDate" max="${new Date().toISOString().slice(0, 10)}" required></div></div><div class="field"><label for="location">Location <span aria-hidden="true">*</span></label><input id="location" name="location" required maxlength="100" placeholder="e.g. University Library"></div><div class="field"><label for="contactPhone">Mobile phone number <span aria-hidden="true">*</span></label><input id="contactPhone" name="contactPhone" type="tel" required minlength="10" maxlength="10" pattern="07[0-9]{8}" inputmode="numeric" autocomplete="tel" placeholder="0712345678"></div><div class="field"><label for="description">Description <span aria-hidden="true">*</span></label><textarea id="description" name="description" required maxlength="500" placeholder="Describe color, brand, or other identifying details"></textarea></div><div class="field"><label for="image">Photo (optional)</label><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"><span class="file-note">JPG, PNG, or WebP up to 2 MB. Photos stay in this browser.</span></div><p class="error-text" id="form-error" hidden></p><div class="form-actions"><button class="button button-secondary" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Publish notice</button></div></form></section></div>`;
   document.querySelector("#title").focus();
   document.querySelector("#notice-form").addEventListener("submit", (event) => submitNotice(event, status));
 }
@@ -177,7 +185,7 @@ function submitNotice(event, status) {
   if (file && (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024)) { error.textContent = "Please choose an image under 2 MB."; error.hidden = false; return; }
   const data = Object.fromEntries(new FormData(form).entries());
   const create = async (image) => {
-    const notice = { title: data.title.trim(), status, category: data.category, description: data.description.trim(), location: data.location.trim(), incidentDate: data.incidentDate, image };
+    const notice = { title: data.title.trim(), status, category: data.category, description: data.description.trim(), location: data.location.trim(), incidentDate: data.incidentDate, contactPhone: data.contactPhone.trim(), image };
     try {
       const response = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(notice) });
       if (!response.ok) {
@@ -217,7 +225,6 @@ function bindPageEvents() {
     window.scrollTo(0, currentScroll);
   }));
   document.querySelector("[data-clear-filters]")?.addEventListener("click", () => { filterState = { query: "", category: "", location: "", sort: "recent" }; render(); });
-  document.querySelectorAll("[data-contact]").forEach((button) => button.addEventListener("click", () => showToast("Contact requests are simulated in this prototype.")));
 }
 
 document.addEventListener("click", (event) => {
